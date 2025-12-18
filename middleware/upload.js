@@ -14,26 +14,22 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: function (req, file, cb) {
-    // Generate unique filename: timestamp-randomstring-originalname
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = path.extname(file.originalname);
     const nameWithoutExt = path.basename(file.originalname, ext);
-    cb(null, nameWithoutExt + '-' + uniqueSuffix + ext);
+    cb(null, `${nameWithoutExt}-${uniqueSuffix}${ext}`);
   }
 });
 
-// File filter to accept all common file types
+// File filter
 const fileFilter = (req, file, cb) => {
-  // Allowed file types
   const allowedTypes = [
-    // Images
     'image/jpeg',
     'image/jpg',
     'image/png',
     'image/gif',
     'image/webp',
     'image/svg+xml',
-    // Documents
     'application/pdf',
     'application/msword',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -41,10 +37,8 @@ const fileFilter = (req, file, cb) => {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-powerpoint',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    // Text
     'text/plain',
     'text/csv',
-    // Archives
     'application/zip',
     'application/x-rar-compressed',
     'application/x-7z-compressed'
@@ -53,17 +47,20 @@ const fileFilter = (req, file, cb) => {
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error(`File type ${file.mimetype} is not supported. Please upload images, PDFs, or documents.`), false);
+    cb(
+      new Error(`File type ${file.mimetype} is not supported.`),
+      false
+    );
   }
 };
 
-// Configure multer
+// ✅ Multer with 100MB limit
 const upload = multer({
-  storage: storage,
-  fileFilter: fileFilter,
+  storage,
+  fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB per file
-    files: 10 // Maximum 10 files
+    fileSize: 100 * 1024 * 1024, // 🔥 100 MB per file
+    files: 10
   }
 });
 
